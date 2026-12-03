@@ -2,6 +2,7 @@ import {
   TAVILY_BASE_URL,
   FIRECRAWL_BASE_URL,
   CRW_BASE_URL,
+  SPECSTREAM_BASE_URL,
   EXA_BASE_URL,
   BOCHA_BASE_URL,
   BRAVE_BASE_URL,
@@ -41,6 +42,13 @@ interface FirecrawlDocument<T = unknown> {
   title?: string;
   description?: string;
 }
+
+type SpecStreamSearchResult = {
+  url: string;
+  title: string;
+  snippet: string;
+  published?: string | null;
+};
 
 type ExaSearchResult = {
   title: string;
@@ -281,6 +289,53 @@ export async function createSearchProvider({
         .filter((item) => item.description && item.url)
         .map((result) => ({
           content: result.markdown || result.description,
+          url: result.url,
+          title: result.title,
+        })) as Source[],
+      images: [],
+    };
+  } else if (provider === "specstream") {
+    const params = {
+      q: query,
+      num: Number(maxResult),
+      speed: "fast",
+    };
+    const url = `${completePath(baseURL || SPECSTREAM_BASE_URL, "/v1")}/web-search`;
+    const local = global.location || {};
+    // The browser calls the Search API with GET. Through this app's own proxy
+    // the request is a POST, which the API takes with the same fields as JSON.
+    const isProxy = !!local.origin && !!baseURL?.startsWith(local.origin);
+    const searchQuery = new URLSearchParams();
+    for (const [key, value] of Object.entries(params)) {
+      searchQuery.append(key, value.toString());
+    }
+    const response = await fetch(
+      isProxy ? url : `${url}?${searchQuery.toString()}`,
+      isProxy
+        ? {
+            method: "POST",
+            headers,
+            credentials: "omit",
+            body: JSON.stringify(params),
+          }
+        : {
+            method: "GET",
+            headers: {
+              Accept: "application/json",
+              Authorization: `Bearer ${apiKey}`,
+            },
+            credentials: "omit",
+          },
+    );
+    const { data = {}, error } = await response.json();
+    if (!response.ok) {
+      throw new Error(error?.message || `SpecStream error ${response.status}`);
+    }
+    return {
+      sources: ((data.sources || []) as SpecStreamSearchResult[])
+        .filter((item) => item.snippet && item.url)
+        .map((result) => ({
+          content: result.snippet,
           url: result.url,
           title: result.title,
         })) as Source[],

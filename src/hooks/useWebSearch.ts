@@ -115,6 +115,16 @@ function useWebSearch() {
           options.baseURL = location.origin + "/api/search/crw";
         }
         break;
+      case "specstream":
+        const { specstreamApiKey, specstreamApiProxy } =
+          useSettingStore.getState();
+        if (mode === "local") {
+          options.baseURL = specstreamApiProxy;
+          options.apiKey = multiApiKeyPolling(specstreamApiKey);
+        } else {
+          options.baseURL = location.origin + "/api/search/specstream";
+        }
+        break;
       case "exa":
         const { exaApiKey, exaApiProxy, exaScope } = useSettingStore.getState();
         if (mode === "local") {

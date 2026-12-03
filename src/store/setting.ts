@@ -68,6 +68,8 @@ export interface SettingStore {
   firecrawlApiProxy: string;
   crwApiKey: string;
   crwApiProxy: string;
+  specstreamApiKey: string;
+  specstreamApiProxy: string;
   exaApiKey: string;
   exaApiProxy: string;
   exaScope: string;
@@ -169,6 +171,8 @@ export const defaultValues: SettingStore = {
   firecrawlApiProxy: "",
   crwApiKey: "",
   crwApiProxy: "",
+  specstreamApiKey: "",
+  specstreamApiProxy: "",
   exaApiKey: "",
   exaApiProxy: "",
   exaScope: "research paper",
