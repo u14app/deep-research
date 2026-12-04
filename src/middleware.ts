@@ -27,6 +27,7 @@ const FIRECRAWL_API_KEY = process.env.FIRECRAWL_API_KEY || "";
 const CRW_API_KEY = process.env.CRW_API_KEY || "";
 const EXA_API_KEY = process.env.EXA_API_KEY || "";
 const BOCHA_API_KEY = process.env.BOCHA_API_KEY || "";
+const WEBROUTER_MCP_TOKEN = process.env.WEBROUTER_MCP_TOKEN || "";
 // Disabled Provider
 const DISABLED_AI_PROVIDER = process.env.NEXT_PUBLIC_DISABLED_AI_PROVIDER || "";
 const DISABLED_SEARCH_PROVIDER =
@@ -809,6 +810,44 @@ export async function middleware(request: NextRequest) {
         request.headers.get("Content-Type") || "application/json",
       );
       requestHeaders.delete("Authorization");
+      return NextResponse.next({
+        request: {
+          headers: requestHeaders,
+        },
+      });
+    }
+  }
+  if (request.nextUrl.pathname.startsWith("/api/search/webrouter")) {
+    const authorization = request.headers.get("authorization") || "";
+    if (
+      request.method.toUpperCase() !== "POST" ||
+      !verifySignature(
+        authorization.substring(7),
+        accessPassword,
+        Date.now(),
+      ) ||
+      disabledSearchProviders.includes("webrouter")
+    ) {
+      return NextResponse.json(
+        { error: ERRORS.NO_PERMISSIONS },
+        { status: 403 },
+      );
+    } else {
+      const requestHeaders = new Headers();
+      // MCP's session headers pass through; the signature is swapped for the
+      // server's own token, when it has one.
+      for (const name of [
+        "Content-Type",
+        "Accept",
+        "Mcp-Session-Id",
+        "Mcp-Protocol-Version",
+      ]) {
+        const value = request.headers.get(name);
+        if (value) requestHeaders.set(name, value);
+      }
+      if (WEBROUTER_MCP_TOKEN) {
+        requestHeaders.set("Authorization", `Bearer ${WEBROUTER_MCP_TOKEN}`);
+      }
       return NextResponse.next({
         request: {
           headers: requestHeaders,

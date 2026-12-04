@@ -17,3 +17,5 @@ export const EXA_BASE_URL = "https://api.exa.ai";
 export const BOCHA_BASE_URL = "https://api.bochaai.com";
 export const BRAVE_BASE_URL = "https://api.search.brave.com/res";
 export const SEARXNG_BASE_URL = "http://localhost:8080";
+// WebRouter's MCP server, started with `uvx --from "webrouter[mcp]" web-router-mcp --transport http`
+export const WEBROUTER_BASE_URL = "http://127.0.0.1:8000/mcp";

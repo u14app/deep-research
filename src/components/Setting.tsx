@@ -3319,6 +3319,10 @@ function Setting({ open, onClose }: SettingProps) {
                             {!isDisabledSearchProvider("searxng") ? (
                               <SelectItem value="searxng">SearXNG</SelectItem>
                             ) : null}
+                            {!isDisabledSearchProvider("webrouter") &&
+                            mode === "proxy" ? (
+                              <SelectItem value="webrouter">WebRouter</SelectItem>
+                            ) : null}
                           </SelectContent>
                         </Select>
                       </FormControl>

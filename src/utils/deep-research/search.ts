@@ -6,7 +6,9 @@ import {
   BOCHA_BASE_URL,
   BRAVE_BASE_URL,
   SEARXNG_BASE_URL,
+  WEBROUTER_BASE_URL,
 } from "@/constants/urls";
+import { webRouterSearch } from "@/utils/webrouter";
 import {
   resolveDeepResearchPromptTemplates,
   type DeepResearchPromptOverrides,
@@ -425,6 +427,16 @@ export async function createSearchProvider({
         };
       }) as ImageSource[],
     };
+  } else if (provider === "webrouter") {
+    // WebRouter searches across vendors and falls back to the next when one is
+    // rate-limited or down; with no key set on its server it uses their keyless tiers.
+    const sources = await webRouterSearch(
+      baseURL || WEBROUTER_BASE_URL,
+      query,
+      maxResult,
+      apiKey,
+    );
+    return { sources, images: [] };
   } else if (provider === "searxng") {
     const params = {
       q: query,
