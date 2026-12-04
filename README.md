@@ -427,10 +427,12 @@ If your request generates `CORS` due to browser security restrictions, you need 
 Use WebRouter in the server proxy mode. [WebRouter](https://github.com/Nimbleway/webrouter) searches across several vendors and falls back to the next when one is rate-limited or down; with no keys set it uses their public keyless tiers, within each vendor's limits. It is a Python package, so it runs as a local server next to Deep Research (needs [uv](https://docs.astral.sh/uv/)):
 
 ```bash
-uvx --from "webrouter[mcp]" web-router-mcp --transport http
+WEB_ROUTER_MCP_CWD_ENV=off uvx --from "webrouter[mcp]>=0.17,<0.18" web-router-mcp --transport http
 ```
 
-Then choose **WebRouter** as the search provider in the proxy mode settings. The server listens on `http://127.0.0.1:8000/mcp`; set `WEBROUTER_MCP_URL` if it runs elsewhere. Provider keys in the server's own environment (such as `TAVILY_API_KEY`) are used first, so start it without them to stay keyless.
+Then choose **WebRouter** as the search provider in the proxy mode settings. The server listens on `http://127.0.0.1:8000/mcp`; set `WEBROUTER_MCP_URL` if it runs elsewhere.
+
+WebRouter also uses provider keys it finds, and calls through them are billed to those accounts. `WEB_ROUTER_MCP_CWD_ENV=off` stops it from reading the `.env` in the folder it starts in, such as this project's `TAVILY_API_KEY`. Keys exported in your shell are still used, so to stay keyless, start it from a shell without them.
 
 ## 🛡️ Privacy
 

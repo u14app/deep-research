@@ -1,5 +1,5 @@
 // A minimal client for WebRouter's MCP server over streamable HTTP
-// (`uvx --from "webrouter[mcp]" web-router-mcp --transport http`).
+// (`WEB_ROUTER_MCP_CWD_ENV=off uvx --from "webrouter[mcp]>=0.17,<0.18" web-router-mcp --transport http`).
 // WebRouter is a Python library, so the app talks to its local server
 // instead of bundling it. Plain fetch, so it runs in the browser, on the
 // edge runtime and in Node alike.
@@ -147,7 +147,7 @@ export async function webRouterSearch(
       sessions.delete(baseURL);
       throw new Error(
         `WebRouter server not reachable at ${baseURL}. Start it with: ` +
-          `uvx --from "webrouter[mcp]" web-router-mcp --transport http ` +
+          `WEB_ROUTER_MCP_CWD_ENV=off uvx --from "webrouter[mcp]>=0.17,<0.18" web-router-mcp --transport http ` +
           `(${error instanceof Error ? error.message : error})`
       );
     }
