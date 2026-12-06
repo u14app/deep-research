@@ -153,7 +153,7 @@ function useWebSearch() {
         options.scope = searxngScope;
         break;
       case "webrouter":
-        // Proxy mode only: WebRouter's MCP server refuses calls straight from a web page.
+        // Proxy mode only: the WebRouter search endpoint sends no CORS headers.
         options.baseURL = location.origin + "/api/search/webrouter";
         break;
       default:

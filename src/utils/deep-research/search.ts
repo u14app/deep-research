@@ -429,7 +429,7 @@ export async function createSearchProvider({
     };
   } else if (provider === "webrouter") {
     // WebRouter searches across vendors and falls back to the next when one is
-    // rate-limited or down; with no key set on its server it uses their keyless tiers.
+    // rate-limited or down; its endpoint reads no key and uses their keyless tiers.
     const sources = await webRouterSearch(
       baseURL || WEBROUTER_BASE_URL,
       query,

@@ -106,12 +106,11 @@ BRAVE_API_BASE_URL=
 # (Optional) Server-side Searxng API Proxy URL. Default, `http://0.0.0.0:8080`
 SEARXNG_API_BASE_URL=
 
-# (Optional) WebRouter MCP server URL, for search with no API key. Default, `http://127.0.0.1:8000/mcp`
-# Start the server keyless, with the command in the README's "How do I search without a search API key?"
-# Started any other way, it uses provider keys from your shell and saved .env files, and bills those accounts
-WEBROUTER_MCP_URL=
-# (Optional) WebRouter MCP server token, only if the server was started with one (its WEB_ROUTER_MCP_TOKEN)
-WEBROUTER_MCP_TOKEN=
+# (Optional) WebRouter search endpoint URL, for search with no API key. Default, `http://127.0.0.1:8000`
+# Start the endpoint with: uv run scripts/webrouter-search.py (it reads no API key, so nothing is billed)
+WEBROUTER_API_BASE_URL=
+# (Optional) WebRouter search endpoint token, only if the endpoint was started with WEBROUTER_TOKEN set
+WEBROUTER_TOKEN=
 
 # (Optional) MCP Server AI provider
 # Possible values ​​include: google, openai, anthropic, deepseek, atlascloud, xai, mistral, azure, openrouter, openaicompatible, pollinations, ollama

@@ -37,8 +37,8 @@ const BOCHA_API_BASE_URL =
   process.env.BOCHA_API_BASE_URL || "https://api.bochaai.com";
 const SEARXNG_API_BASE_URL =
   process.env.SEARXNG_API_BASE_URL || "http://0.0.0.0:8080";
-const WEBROUTER_MCP_URL =
-  process.env.WEBROUTER_MCP_URL || "http://127.0.0.1:8000/mcp";
+const WEBROUTER_API_BASE_URL =
+  process.env.WEBROUTER_API_BASE_URL || "http://127.0.0.1:8000";
 
 const GOOGLE_GENERATIVE_AI_API_KEY =
   process.env.GOOGLE_GENERATIVE_AI_API_KEY || "";
@@ -58,7 +58,7 @@ const FIRECRAWL_API_KEY = process.env.FIRECRAWL_API_KEY || "";
 const CRW_API_KEY = process.env.CRW_API_KEY || "";
 const EXA_API_KEY = process.env.EXA_API_KEY || "";
 const BOCHA_API_KEY = process.env.BOCHA_API_KEY || "";
-const WEBROUTER_MCP_TOKEN = process.env.WEBROUTER_MCP_TOKEN || "";
+const WEBROUTER_TOKEN = process.env.WEBROUTER_TOKEN || "";
 
 export function getAIProviderBaseURL(provider: string) {
   switch (provider) {
@@ -139,7 +139,7 @@ export function getSearchProviderBaseURL(provider: string) {
     case "searxng":
       return SEARXNG_API_BASE_URL;
     case "webrouter":
-      return WEBROUTER_MCP_URL;
+      return WEBROUTER_API_BASE_URL;
     case "model":
       return "";
     default:
@@ -160,7 +160,7 @@ export function getSearchProviderApiKey(provider: string) {
     case "bocha":
       return BOCHA_API_KEY;
     case "webrouter":
-      return WEBROUTER_MCP_TOKEN;
+      return WEBROUTER_TOKEN;
     case "searxng":
     case "model":
       return "";

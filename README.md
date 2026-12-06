@@ -424,17 +424,15 @@ If your request generates `CORS` due to browser security restrictions, you need 
 
 **How do I search without a search API key?**
 
-Use WebRouter in the server proxy mode. [WebRouter](https://github.com/Nimbleway/webrouter) searches across several vendors and falls back to the next when one is rate-limited or down; with no keys set it uses their public keyless tiers, within each vendor's limits. It is a Python package, so it runs as a local server next to Deep Research (needs [uv](https://docs.astral.sh/uv/)):
+Use WebRouter in the server proxy mode. [WebRouter](https://github.com/Nimbleway/webrouter) searches across several vendors and falls back to the next when one is rate-limited or down, using their public keyless tiers, within each vendor's limits. It is a Python package, so a small search endpoint in this repository runs it next to Deep Research (needs [uv](https://docs.astral.sh/uv/)):
 
 ```bash
-env -i PATH="$PATH" HOME="$(mktemp -d)" UV_CACHE_DIR="$(uv cache dir)" UV_PYTHON_INSTALL_DIR="$(uv python dir)" \
-  WEB_ROUTER_MCP_TOOLS=search WEB_ROUTER_MCP_CWD_ENV=off \
-  uvx --python 3.12 --from "webrouter[mcp]>=0.17,<0.18" web-router-mcp --transport http
+uv run scripts/webrouter-search.py
 ```
 
-Then choose **WebRouter** as the search provider in the proxy mode settings. The server listens on `http://127.0.0.1:8000/mcp`; set `WEBROUTER_MCP_URL` if it runs elsewhere.
+Then choose **WebRouter** as the search provider in the proxy mode settings. The endpoint listens on `http://127.0.0.1:8000`; set `WEBROUTER_API_BASE_URL` if it runs elsewhere.
 
-This command keeps it keyless. WebRouter otherwise uses any provider key it finds, and bills calls to those accounts: keys exported in your shell, `WEB_ROUTER_ENV_FILE`, the `.env` in its user config folder or one it was told to remember, and the `.env` in the folder it starts in (such as this project's `TAVILY_API_KEY`). `env -i` starts it with none of your shell's variables, the empty `HOME` gives it no saved files (uv keeps its own cache and Pythons), and `WEB_ROUTER_MCP_CWD_ENV=off` skips the folder's `.env`. `WEB_ROUTER_MCP_TOOLS=search` serves the search tool alone, and the proxy forwards only the handshake and search calls. On Windows, run it in WSL.
+The endpoint serves search and nothing else, and reads no API key: provider keys in your shell or in `.env` files are never used, so no account is billed. To run it on another machine, set `WEBROUTER_HOST`, `WEBROUTER_PORT` and `WEBROUTER_TOKEN` (it refuses to listen beyond this machine without a token), and give Deep Research the same `WEBROUTER_TOKEN`.
 
 ## 🛡️ Privacy
 

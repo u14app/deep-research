@@ -1,13 +1,8 @@
-// A minimal client for WebRouter's MCP server over streamable HTTP, started
-// keyless as the README's "How do I search without a search API key?" shows.
-// WebRouter is a Python library, so the app talks to its local server
+// A client for the keyless, search-only WebRouter endpoint in
+// scripts/webrouter-search.py (`uv run scripts/webrouter-search.py`).
+// WebRouter is a Python library, so the app calls that small local server
 // instead of bundling it. Plain fetch, so it runs in the browser, on the
 // edge runtime and in Node alike.
-
-const PROTOCOL_VERSION = "2025-03-26";
-// One session per server, reused across searches; opened again if the
-// server restarted and no longer knows it.
-const sessions = new Map<string, string>();
 
 type WebRouterResult = {
   url?: string;
@@ -15,118 +10,10 @@ type WebRouterResult = {
   content?: string;
 };
 
-type JsonRpcResponse = {
-  result?: {
-    isError?: boolean;
-    content?: { type: string; text?: string }[];
-    structuredContent?: { results?: WebRouterResult[] };
-  };
-  error?: { code: number; message: string };
+type WebRouterResponse = {
+  results?: WebRouterResult[];
+  error?: string;
 };
-
-function rpcHeaders(apiKey?: string, sessionId?: string) {
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    Accept: "application/json, text/event-stream",
-    "Mcp-Protocol-Version": PROTOCOL_VERSION,
-  };
-  if (apiKey) headers["Authorization"] = `Bearer ${apiKey}`;
-  if (sessionId) headers["Mcp-Session-Id"] = sessionId;
-  return headers;
-}
-
-// The server answers either with JSON or with one server-sent event.
-async function readMessage(response: Response): Promise<JsonRpcResponse> {
-  const text = await response.text();
-  if (!text) throw new Error("WebRouter server sent an empty response");
-  if (!response.headers.get("Content-Type")?.includes("text/event-stream")) {
-    return JSON.parse(text);
-  }
-  const data = text
-    .split("\n")
-    .filter((line) => line.startsWith("data:"))
-    .map((line) => line.slice(5).trim())
-    .join("");
-  return JSON.parse(data);
-}
-
-async function openSession(baseURL: string, apiKey?: string) {
-  const response = await fetch(baseURL, {
-    method: "POST",
-    headers: rpcHeaders(apiKey),
-    credentials: "omit",
-    body: JSON.stringify({
-      jsonrpc: "2.0",
-      id: 1,
-      method: "initialize",
-      params: {
-        protocolVersion: PROTOCOL_VERSION,
-        capabilities: {},
-        clientInfo: { name: "deep-research", version: "1.0.0" },
-      },
-    }),
-  });
-  if (!response.ok) {
-    throw new Error(`WebRouter server answered ${response.status}`);
-  }
-  await readMessage(response);
-  const sessionId = response.headers.get("Mcp-Session-Id") || "";
-  await fetch(baseURL, {
-    method: "POST",
-    headers: rpcHeaders(apiKey, sessionId),
-    credentials: "omit",
-    body: JSON.stringify({
-      jsonrpc: "2.0",
-      method: "notifications/initialized",
-    }),
-  });
-  sessions.set(baseURL, sessionId);
-  return sessionId;
-}
-
-async function callSearch(
-  baseURL: string,
-  sessionId: string,
-  query: string,
-  maxResult: number,
-  apiKey?: string
-) {
-  return fetch(baseURL, {
-    method: "POST",
-    headers: rpcHeaders(apiKey, sessionId),
-    credentials: "omit",
-    body: JSON.stringify({
-      jsonrpc: "2.0",
-      id: 2,
-      method: "tools/call",
-      params: {
-        name: "search",
-        arguments: { query, max_results: maxResult, data_apis: false },
-      },
-    }),
-  });
-}
-
-async function searchOnce(
-  baseURL: string,
-  query: string,
-  maxResult: number,
-  apiKey?: string
-): Promise<JsonRpcResponse> {
-  const sessionId =
-    sessions.get(baseURL) ?? (await openSession(baseURL, apiKey));
-  const response = await callSearch(
-    baseURL,
-    sessionId,
-    query,
-    maxResult,
-    apiKey
-  );
-  if (!response.ok) {
-    throw new Error(`WebRouter server answered ${response.status}`);
-  }
-  return readMessage(response);
-}
 
 export async function webRouterSearch(
   baseURL: string,
@@ -134,30 +21,33 @@ export async function webRouterSearch(
   maxResult: number,
   apiKey?: string
 ): Promise<Source[]> {
-  let message: JsonRpcResponse;
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+  if (apiKey) headers["Authorization"] = `Bearer ${apiKey}`;
+
+  let response: Response;
   try {
-    message = await searchOnce(baseURL, query, maxResult, apiKey);
-  } catch {
-    // A restarted server no longer knows the session, and a connection kept
-    // alive to the old process is reset: start again once, on a new session.
-    sessions.delete(baseURL);
-    try {
-      message = await searchOnce(baseURL, query, maxResult, apiKey);
-    } catch (error) {
-      sessions.delete(baseURL);
-      throw new Error(
-        `WebRouter server not reachable at ${baseURL}. Start it as the README's ` +
-          `"How do I search without a search API key?" shows ` +
-          `(${error instanceof Error ? error.message : error})`
-      );
-    }
+    response = await fetch(`${baseURL}/search`, {
+      method: "POST",
+      headers,
+      credentials: "omit",
+      body: JSON.stringify({ query, max_results: maxResult }),
+    });
+  } catch (error) {
+    throw new Error(
+      `WebRouter search endpoint not reachable at ${baseURL}. Start it with: ` +
+        `uv run scripts/webrouter-search.py ` +
+        `(${error instanceof Error ? error.message : error})`
+    );
   }
-  const { result, error } = message;
-  if (error) throw new Error(error.message);
-  if (!result || result.isError) {
-    throw new Error(result?.content?.[0]?.text || "WebRouter search failed");
+  const data: WebRouterResponse = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(
+      data.error || `WebRouter search endpoint answered ${response.status}`
+    );
   }
-  return (result.structuredContent?.results || [])
+  return (data.results || [])
     .filter((item) => item.url)
     .map((item) => ({
       url: item.url as string,
