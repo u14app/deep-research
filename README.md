@@ -31,7 +31,7 @@ Deep Research uses a variety of powerful AI models to generate in-depth research
 - **Powered by AI:** Utilizes the advanced AI models for accurate and insightful analysis.
 - **Privacy-Focused:** Your data remains private and secure, as all data is stored locally on your browser.
 - **Support for Multi-LLM:** Supports a variety of mainstream large language models, including Gemini, OpenAI, Anthropic, Deepseek, Atlas Cloud, Grok, Mistral, Azure OpenAI, any OpenAI Compatible LLMs, OpenRouter, Ollama, etc.
-- **Support Web Search:** Supports search engines such as Searxng, Tavily, Firecrawl, fastCRW, Exa, Bocha, Brave, etc., allowing LLMs that do not support search to use the web search function more conveniently.
+- **Support Web Search:** Supports search engines such as Searxng, Tavily, Firecrawl, fastCRW, Exa, Bocha, Brave, WebRouter, etc., allowing LLMs that do not support search to use the web search function more conveniently.
 - **Thinking & Task Models:** Employs sophisticated "Thinking" and "Task" models to balance depth and speed, ensuring high-quality results quickly. Support switching research models.
 - **Support Further Research:** You can refine or adjust the research content at any stage of the project and support re-research from that stage.
 - **Local Knowledge Base:** Supports uploading and processing text, Office, PDF and other resource files to generate local knowledge base.
@@ -236,7 +236,7 @@ interface SSEConfig {
   thinkingModel: string;
   // Task model id
   taskModel: string;
-  // Search provider, Possible values ​​include: model, tavily, firecrawl, crw, exa, bocha, searxng
+  // Search provider, Possible values ​​include: model, tavily, firecrawl, crw, exa, bocha, searxng, webrouter
   searchProvider: string;
   // Response Language, also affects the search language. (optional)
   language?: string;
@@ -327,7 +327,7 @@ If your server sets `ACCESS_PASSWORD`, the MCP service will be protected and you
 # Possible values ​​include: google, openai, anthropic, deepseek, atlascloud, xai, mistral, azure, openrouter, openaicompatible, pollinations, ollama
 MCP_AI_PROVIDER=google
 # MCP Server search provider. Default, `model`
-# Possible values ​​include: model, tavily, firecrawl, crw, exa, bocha, searxng
+# Possible values ​​include: model, tavily, firecrawl, crw, exa, bocha, searxng, webrouter
 MCP_SEARCH_PROVIDER=tavily
 # MCP Server thinking model id, the core model used in deep research.
 MCP_THINKING_MODEL=gemini-2.0-flash-thinking-exp
@@ -421,6 +421,18 @@ flowchart TB
 **Why does my Ollama or SearXNG not work properly and displays the error `TypeError: Failed to fetch`?**
 
 If your request generates `CORS` due to browser security restrictions, you need to configure parameters for Ollama or SearXNG to allow cross-domain requests. You can also consider using the server proxy mode, which is a backend server that makes requests, which can effectively avoid cross-domain issues.
+
+**How do I search without a search API key?**
+
+Use WebRouter in the server proxy mode. [WebRouter](https://github.com/Nimbleway/webrouter) searches across several vendors and falls back to the next when one is rate-limited or down, using their public keyless tiers, within each vendor's limits. It is a Python package, so a small search endpoint in this repository runs it next to Deep Research (needs [uv](https://docs.astral.sh/uv/)):
+
+```bash
+uv run scripts/webrouter-search.py
+```
+
+Then choose **WebRouter** as the search provider in the proxy mode settings. The endpoint listens on `http://127.0.0.1:8000`; set `WEBROUTER_API_BASE_URL` if it runs elsewhere.
+
+The endpoint serves search and nothing else, and reads no API key: provider keys in your shell or in `.env` files are never used, so no account is billed. To run it on another machine, set `WEBROUTER_HOST`, `WEBROUTER_PORT` and `WEBROUTER_TOKEN` (it refuses to listen beyond this machine without a token), and give Deep Research the same `WEBROUTER_TOKEN`.
 
 ## 🛡️ Privacy
 
