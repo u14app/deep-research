@@ -107,9 +107,9 @@ BRAVE_API_BASE_URL=
 SEARXNG_API_BASE_URL=
 
 # (Optional) WebRouter MCP server URL, for search with no API key. Default, `http://127.0.0.1:8000/mcp`
-# Start the server with: WEB_ROUTER_MCP_CWD_ENV=off uvx --from "webrouter[mcp]>=0.17,<0.18" web-router-mcp --transport http
+# Start the server keyless, with the command in the README's "How do I search without a search API key?"
+# Started any other way, it uses provider keys from your shell and saved .env files, and bills those accounts
 WEBROUTER_MCP_URL=
-# Without WEB_ROUTER_MCP_CWD_ENV=off it reads this project's .env and uses keys it finds there, such as TAVILY_API_KEY
 # (Optional) WebRouter MCP server token, only if the server was started with one (its WEB_ROUTER_MCP_TOKEN)
 WEBROUTER_MCP_TOKEN=
 

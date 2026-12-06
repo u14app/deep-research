@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { WEBROUTER_BASE_URL } from "@/constants/urls";
+import { allowedWebRouterMessage } from "@/utils/webrouter-proxy";
 
 // The browser's way to WebRouter's MCP server: the server refuses requests
 // that come straight from a web page, so they pass through here.
@@ -19,11 +20,22 @@ export async function POST(req: NextRequest) {
     if (value) headers.set(name, value);
   }
 
+  const body = allowedWebRouterMessage(await req.text());
+  if (body === null) {
+    return NextResponse.json(
+      {
+        code: 403,
+        message: "Only WebRouter's handshake and search pass through here",
+      },
+      { status: 403 },
+    );
+  }
+
   try {
     const response = await fetch(WEBROUTER_MCP_URL, {
       method: "POST",
       headers,
-      body: await req.text(),
+      body,
     });
     const responseHeaders = new Headers();
     for (const name of ["Content-Type", "Mcp-Session-Id"]) {
