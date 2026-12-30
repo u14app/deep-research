@@ -70,6 +70,7 @@ import {
   BOCHA_BASE_URL,
   BRAVE_BASE_URL,
   SEARXNG_BASE_URL,
+  CONTEXT_DEV_BASE_URL,
 } from "@/constants/urls";
 import locales from "@/constants/locales";
 import { parseDeepResearchPromptOverrides } from "@/constants/prompts";
@@ -175,6 +176,9 @@ const formSchema = z.object({
   braveApiProxy: z.string().optional(),
   searxngApiProxy: z.string().optional(),
   searxngScope: z.string().optional(),
+  contextDevApiKey: z.string().optional(),
+  contextDevApiProxy: z.string().optional(),
+  contextDevScope: z.string().optional(),
   parallelSearch: z.number().min(1).max(5),
   autoReviewRounds: z.number().min(0).max(5),
   maxCollectionTopics: z.number().min(1).max(20),
@@ -3319,6 +3323,11 @@ function Setting({ open, onClose }: SettingProps) {
                             {!isDisabledSearchProvider("searxng") ? (
                               <SelectItem value="searxng">SearXNG</SelectItem>
                             ) : null}
+                            {!isDisabledSearchProvider("contextdev") ? (
+                              <SelectItem value="contextdev">
+                                Context.dev
+                              </SelectItem>
+                            ) : null}
                           </SelectContent>
                         </Select>
                       </FormControl>
@@ -3439,6 +3448,52 @@ function Setting({ open, onClose }: SettingProps) {
                           <FormControl className="form-field">
                             <Input
                               placeholder={FIRECRAWL_BASE_URL}
+                              disabled={form.getValues("enableSearch") === "0"}
+                              {...field}
+                            />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <div
+                    className={cn("space-y-4", {
+                      hidden: searchProvider !== "contextdev",
+                    })}
+                  >
+                    <FormField
+                      control={form.control}
+                      name="contextDevApiKey"
+                      render={({ field }) => (
+                        <FormItem className="from-item">
+                          <FormLabel className="from-label">
+                            {t("setting.apiKeyLabel")}
+                            <span className="ml-1 text-red-500 max-sm:hidden">
+                              *
+                            </span>
+                          </FormLabel>
+                          <FormControl className="form-field">
+                            <Password
+                              type="text"
+                              placeholder={t("setting.searchApiKeyPlaceholder")}
+                              disabled={form.getValues("enableSearch") === "0"}
+                              {...field}
+                            />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="contextDevApiProxy"
+                      render={({ field }) => (
+                        <FormItem className="from-item">
+                          <FormLabel className="from-label">
+                            {t("setting.apiUrlLabel")}
+                          </FormLabel>
+                          <FormControl className="form-field">
+                            <Input
+                              placeholder={CONTEXT_DEV_BASE_URL}
                               disabled={form.getValues("enableSearch") === "0"}
                               {...field}
                             />

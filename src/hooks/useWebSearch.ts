@@ -152,6 +152,17 @@ function useWebSearch() {
         }
         options.scope = searxngScope;
         break;
+      case "contextdev":
+        const { contextDevApiKey, contextDevApiProxy, contextDevScope } =
+          useSettingStore.getState();
+        if (mode === "local") {
+          options.baseURL = contextDevApiProxy;
+          options.apiKey = multiApiKeyPolling(contextDevApiKey);
+        } else {
+          options.baseURL = location.origin + "/api/search/contextdev";
+        }
+        options.scope = contextDevScope;
+        break;
       default:
         break;
     }

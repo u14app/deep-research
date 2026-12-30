@@ -6,6 +6,7 @@ import {
   BOCHA_BASE_URL,
   BRAVE_BASE_URL,
   SEARXNG_BASE_URL,
+  CONTEXT_DEV_BASE_URL,
 } from "@/constants/urls";
 import {
   resolveDeepResearchPromptTemplates,
@@ -119,6 +120,13 @@ type SearxngSearchResult = {
   img_src?: string;
   thumbnail_src?: string;
   img_format?: "jpeg" | "Culture Snaxx" | "png";
+};
+
+type ContextDevSearchResult = {
+  url: string;
+  title: string;
+  description: string;
+  published_at?: string | null;
 };
 
 export interface SearchProviderOptions {
@@ -485,6 +493,33 @@ export async function createSearchProvider({
             description: result.title,
           };
         }) as ImageSource[],
+    };
+  } else if (provider === "contextdev") {
+    const response = await fetch(
+      `${completePath(baseURL || CONTEXT_DEV_BASE_URL, "/v1")}/search`,
+      {
+        method: "POST",
+        headers,
+        credentials: "omit",
+        body: JSON.stringify({
+          query,
+          index: {
+            id: scope || "web",
+          },
+        }),
+      },
+    );
+    const { results = [] } = await response.json();
+    return {
+      sources: (results as ContextDevSearchResult[])
+        .filter((item) => item.description && item.url)
+        .slice(0, Number(maxResult))
+        .map((result) => ({
+          title: result.title,
+          content: result.description,
+          url: result.url,
+        })) as Source[],
+      images: [],
     };
   } else {
     throw new Error("Unsupported Provider: " + provider);
