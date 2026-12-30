@@ -77,6 +77,9 @@ export interface SettingStore {
   braveApiProxy: string;
   searxngApiProxy: string;
   searxngScope: string;
+  contextDevApiKey: string;
+  contextDevApiProxy: string;
+  contextDevScope: string;
   parallelSearch: number;
   autoReviewRounds: number;
   maxCollectionTopics: number;
@@ -178,6 +181,9 @@ export const defaultValues: SettingStore = {
   braveApiProxy: "",
   searxngApiProxy: "",
   searxngScope: "all",
+  contextDevApiKey: "",
+  contextDevApiProxy: "",
+  contextDevScope: "web",
   parallelSearch: 1,
   autoReviewRounds: 0,
   maxCollectionTopics: 5,
